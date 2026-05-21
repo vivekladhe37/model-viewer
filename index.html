@@ -24,6 +24,7 @@
     <select id="models"></select>
     
     <script src="https://developer.api.autodesk.com/modelderivative/v2/viewers/7.*/viewer3D.min.js"></script>
+    <script src="config.js"></script>
     <script>
         var viewer;
 
@@ -32,8 +33,8 @@
                 env: 'AutodeskProduction2',
                 getAccessToken: function(onTokenReady) {
                     // Make a request to your token generation endpoint to obtain a new token
-                    const clientId = 'i3ubGGn8qrTaI8FYNsQtljBkGkTnz9Cv';
-                    const clientSecret = 'WwII1a1WWbvkaTVb';
+                    const clientId = FORGE_CLIENT_ID;
+                    const clientSecret = FORGE_CLIENT_SECRET;
                     const data = new URLSearchParams({
                         "client_id": clientId,
                         "client_secret": clientSecret,
