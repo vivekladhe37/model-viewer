@@ -1,92 +1,66 @@
 # Forge Model Viewer
 
-A web-based application for interactively viewing 3D models using Autodesk Forge Viewer. Select different models to visualize directly in your browser—no plugins required!
+A browser-based 3D BIM model viewer built with the **Autodesk Platform Services (APS) Viewer API v7**. Developed during my role as Application Developer at **Aecon Group Inc.** to enable engineers and project managers to inspect live construction models directly in the browser — no desktop software required.
 
----
+## What It Does
 
-## ✨ Features
+- Loads and renders full 3D BIM models (Mechanical, Structural) in the browser using WebGL
+- Supports **multi-model switching** via a dropdown — swap between model disciplines in real time without reloading the page
+- Handles **OAuth 2.0 client credentials flow** end-to-end: fetches a scoped access token from the Autodesk auth endpoint (`/authentication/v2/token`) and passes it to the viewer's `getAccessToken` callback
+- Resolves model **URNs** (Base64-encoded Forge document identifiers) and loads the default geometry from each document
 
-- **Autodesk Forge Integration:** Renders 3D models using the robust Forge Viewer API.
-- **Multiple Model Selection:** Choose from a list of pre-configured models.
-- **Real-time Model Loading:** Seamless switching between models.
-- **Responsive UI:** Adapts to different screen sizes.
-- **Authentication Handling:** Automatically fetches authentication tokens for API access.
-- **Error Handling:** Alerts and logs for common failure cases.
+## Context
 
----
+At Aecon, construction projects generate large BIM files (Revit, Navisworks) that are uploaded to **Autodesk Construction Cloud (ACC)**. This viewer was built to let non-CAD stakeholders — project managers, site engineers, QA teams — review model geometry directly in a browser tab, linked from internal dashboards. The initial models were from the **CAPE HJ** project (Mechanical + Structural disciplines).
 
-## 🏗 How It Works
+## Tech Stack
 
-- On load, the app authenticates via Autodesk’s OAuth API to obtain a secure access token.
-- Model URNs are pre-populated and displayed in a dropdown.
-- When a model is selected, Autodesk’s JavaScript viewer loads and renders the geometry in the UI.
-- Switching models updates the viewer in real-time without refreshing the page.
+| Layer | Technology |
+|---|---|
+| Viewer SDK | Autodesk Platform Services (Forge) Viewer v7 |
+| Auth | OAuth 2.0 — client credentials grant (`data:read`, `data:create` scopes) |
+| Storage | Autodesk Model Derivative API (URN-based) |
+| Frontend | Vanilla HTML / JavaScript (no framework) |
 
----
+## How It Works
 
-## 🛠️ Technologies & Skills Showcased
+```
+Browser
+  └── initializeViewer()
+        ├── OAuth token fetch → Autodesk /authentication/v2/token
+        ├── Autodesk.Viewing.Initializer (env: AutodeskProduction2)
+        ├── GuiViewer3D mount on #viewer div
+        ├── Dropdown populated from models array (name + URN)
+        └── Autodesk.Viewing.Document.load(urn)
+              └── getRoot().getDefaultGeometry() → viewer.loadDocumentNode()
+```
 
-- **HTML & JavaScript**: Core scaffolding and interactivity.
-- **Autodesk Forge Viewer**: For advanced 3D rendering in the browser.
-- **OAuth Authentication**: Secure access to Autodesk APIs using client credentials flow.
-- **API Integration**: Handling HTTP requests and dynamic token retrieval.
-- **DOM Manipulation**: Programmatically handling select elements and event listeners.
-- **UI/UX**: Clean, full-window viewer and simple controls.
-- **Error Handling & Debugging**: Console logging for troubleshooting.
+## Setup
 
----
+1. Create an app at [Autodesk Platform Services](https://aps.autodesk.com/) and obtain a Client ID and Client Secret.
+2. Copy `config.example.js` to `config.js` and fill in your credentials:
 
-## 📝 Getting Started
+```js
+const FORGE_CLIENT_ID = 'your_client_id';
+const FORGE_CLIENT_SECRET = 'your_client_secret';
+```
 
-> **Note:** You must have valid Autodesk Forge credentials. The credentials in the provided code are publicly visible; **for real deployments, never expose client secrets in client-side code**.
+3. Add your model URNs to the `models` array in `index.html`:
 
-1. **Clone the repository:**
-   ```sh
-   git clone https://github.com/vivekladhe37/model-viewer.git
-   cd model-viewer
-   ```
+```js
+const models = [
+  { name: 'My Mechanical Model', urn: 'urn:dXJuOmFkc2s...' },
+  { name: 'My Structural Model', urn: 'urn:dXJuOmFkc2s...' }
+];
+```
 
-2. **Open index.html in your browser.**
-   
-   The viewer will auto-fetch a token and present you with a dropdown to choose between models.
+4. Open `index.html` in a browser (or serve with any static server — no backend needed).
 
----
+> **Note:** Never commit real credentials. The `config.js` file is in `.gitignore`.
 
-## 🚧 Security Warning
+## Related Skills
 
-- **Exposed Credentials:** The Autodesk `client_id` and `client_secret` in `index.html` are public. In production, always generate tokens on a secure server and never expose secrets in client-side code.
-
----
-
-## 🏆 What I Learned
-
-- Integrating commercial 3D APIs into web projects.
-- Handling authentication flows in JavaScript.
-- Managing model data and rendering logic.
-- Best practices for secure API usage awareness.
-
----
-
-## 🧩 Challenges & Solutions
-
-- **Secure Token Handling:** (Currently for demonstration only; production should use a backend-proxy for tokens.)
-- **Model URN Management:** Learning to prepare and manage multiple model sources.
-- **Viewer Initialization and Error Handling:** Ensuring graceful failure if Autodesk Forge or WebGL aren’t supported.
-
----
-
-## 🚦 Future Improvements
-
-- Move token generation to a secure backend.
-- Add drag-and-drop or file upload for custom user models.
-- Visual theming and UI improvements.
-- Add additional viewer controls (screenshot, section, explode, etc.).
-- Persist recently viewed models.
-
----
-
-## 👋 About Me
-
-**Author:** [Vivek Ladhe](https://github.com/vivekladhe37)
-
----
+- Autodesk Forge / APS Viewer API
+- OAuth 2.0 (client credentials)
+- BIM / Autodesk Construction Cloud integration
+- Vanilla JavaScript DOM manipulation
